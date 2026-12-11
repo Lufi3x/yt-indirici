@@ -1,8 +1,6 @@
 import { FFmpeg } from "./lib/ffmpeg/index.js";
 
-const q = new URLSearchParams(location.search), id = q.get("v"), fmt = q.get("f");
-const $ = s => document.getElementById(s);
-const durum = (t, p) => { $("durum").textContent = t; if (p != null) $("bar").value = p; };
+let id, fmt, durum; // her iş için run() ayarlar; işler sırayla çalışır
 // User-Agent'ı rules.json ayarlıyor (fetch UA'yı değiştiremez)
 // android_vr 2026-08'den beri googlevideo'da 403; yt-dlp'nin JS'siz varsayılanı visionos
 const CLIENT = { clientName: "VISIONOS", clientVersion: "1.02", deviceMake: "Apple", deviceModel: "RealityDevice17,1",
@@ -58,15 +56,13 @@ async function grab(f, label, share, base) {
   return new Blob(parts);
 }
 
-async function main() {
+async function main(tabId) {
   if (!/^[\w-]{11}$/.test(id) || !["mp3", "mp4", "4k"].includes(fmt)) throw new Error("Geçersiz istek");
   durum("Video bilgisi alınıyor…");
   const d = await player();
   const title = d.videoDetails.title;
-  $("baslik").textContent = title;
   const { audio, video } = pick(d);
   if (!audio || (fmt !== "mp3" && !video)) throw new Error("Uygun format bulunamadı");
-  if (video) $("baslik").textContent += ` (${video.qualityLabel})`;
 
   const a = await grab(audio, "Ses", video ? 0.15 : 0.6, 0);
   const v = video && await grab(video, "Görüntü", 0.65, 0.15);
@@ -88,8 +84,18 @@ async function main() {
 
   const url = URL.createObjectURL(new Blob([data], { type: fmt === "mp3" ? "audio/mpeg" : "video/mp4" }));
   const name = title.replace(/[\\/:*?"<>|~\x00-\x1f]/g, "").trim().slice(0, 150) || id;
-  await chrome.downloads.download({ url, filename: `${name}.${out.split(".")[1]}` });
-  durum("Bitti, İndirilenler klasörüne kaydedildi. Bu sekmeyi kapatabilirsin.", 1);
+  // offscreen'de downloads API yok; arka plan indirir
+  chrome.runtime.sendMessage({ hedef: "bg", tip: "indir", url, filename: `${name}.${out.split(".")[1]}`, tabId });
+  durum("İndirildi", 1);
 }
 
-main().catch(e => { $("durum").classList.add("hata"); durum("Hata: " + e.message); });
+let kuyruk = Promise.resolve();
+chrome.runtime.onMessage.addListener(m => {
+  if (m.hedef !== "offscreen") return;
+  kuyruk = kuyruk.then(() => {
+    id = m.v; fmt = m.f;
+    durum = (metin, p) => chrome.runtime.sendMessage({ hedef: "bg", tip: "durum", tabId: m.tabId, metin, p });
+    durum("Sırada…", 0);
+    return main(m.tabId).catch(e => durum("Hata: " + e.message, -1));
+  });
+});

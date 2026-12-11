@@ -7,3 +7,6 @@
 .yti.acik .yti-menu { display: block; }
 .yti-menu button { display: block; padding: 8px 16px; }
 .yti-menu button:hover { background: rgba(255,255,255,.12); }
+/* indirme sürerken görünür kalsın, ilerleme düğmenin altında çizgi */
+.yti.calisiyor { opacity: 1; }
+.yti-ana { background-image: linear-gradient(#f00, #f00); background-size: var(--p, 0%) 3px; background-position: left bottom; background-repeat: no-repeat; }

@@ -1,5 +1,14 @@
-// içerik betiği sekme açamaz, buradan açılır
-chrome.runtime.onMessage.addListener(({ v, f }, sender) => {
-  if (/^[\w-]{11}$/.test(v) && ["mp3", "mp4", "4k"].includes(f))
-    chrome.tabs.create({ url: `indir.html?v=${v}&f=${f}`, index: sender.tab.index + 1 });
+// İndirme görünmez bir offscreen sayfasında yapılır (ffmpeg worker'ı burada çalışmaz), durum sekmeye iletilir
+async function offscreen() {
+  if ((await chrome.runtime.getContexts({ contextTypes: ["OFFSCREEN_DOCUMENT"] })).length) return;
+  await chrome.offscreen.createDocument({ url: "offscreen.html", reasons: ["WORKERS", "BLOBS"], justification: "Video indirme ve birleştirme" });
+}
+
+chrome.runtime.onMessage.addListener((m, sender) => {
+  if (m.hedef === "bg" && m.tip === "durum") chrome.tabs.sendMessage(m.tabId, m).catch(() => {});
+  else if (m.hedef === "bg" && m.tip === "indir") chrome.downloads.download({ url: m.url, filename: m.filename });
+  else if (m.hedef === "bg" && m.tip === "baslat" && /^[\w-]{11}$/.test(m.v) && ["mp3", "mp4", "4k"].includes(m.f)) {
+    const tabId = m.tabId ?? sender.tab.id;
+    offscreen().then(() => chrome.runtime.sendMessage({ hedef: "offscreen", v: m.v, f: m.f, tabId }));
+  }
 });
