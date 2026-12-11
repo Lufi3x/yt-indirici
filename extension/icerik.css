@@ -1,12 +1,27 @@
-.yti { position: absolute; top: 12px; right: 12px; z-index: 70; font: 500 14px Roboto, Arial, sans-serif; opacity: 0; transition: opacity .2s; }
-#movie_player:hover .yti, .yti.acik { opacity: 1; }
-.yti button { all: unset; cursor: pointer; color: #fff; }
-.yti-ana { background: rgba(0,0,0,.6); padding: 8px 14px; border-radius: 18px; }
-.yti-ana:hover { background: rgba(0,0,0,.8); }
-.yti-menu { display: none; margin-top: 6px; background: rgba(28,28,28,.92); border-radius: 12px; padding: 6px 0; min-width: 130px; }
-.yti.acik .yti-menu { display: block; }
-.yti-menu button { display: block; padding: 8px 16px; }
-.yti-menu button:hover { background: rgba(255,255,255,.12); }
-/* indirme sürerken görünür kalsın, ilerleme düğmenin altında çizgi */
-.yti.calisiyor { opacity: 1; }
-.yti-ana { background-image: linear-gradient(#f00, #f00); background-size: var(--p, 0%) 3px; background-position: left bottom; background-repeat: no-repeat; }
+.yti { position: absolute; top: 14px; right: 14px; z-index: 70; display: flex; flex-direction: row-reverse; align-items: center; gap: 8px;
+  font: 500 13px Roboto, Arial, sans-serif; color: #fff; opacity: 0; transition: opacity .2s; }
+#movie_player:hover .yti, .yti[data-durum] { opacity: 1; }
+.yti button { all: unset; cursor: pointer; }
+
+.yti-ana { width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,.55); display: grid; place-items: center; }
+.yti-ana:hover { background: rgba(0,0,0,.75); }
+.yti svg { width: 36px; height: 36px; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.yti .zemin { stroke: transparent; stroke-width: 2.5; }
+.yti .halka { stroke: #ff3b30; stroke-width: 2.5; stroke-dasharray: 100.53; stroke-dashoffset: 100.53; transform: rotate(-90deg); transform-origin: center; transition: stroke-dashoffset .3s; }
+.yti .ok, .yti .tik { stroke: #fff; stroke-width: 2.2; }
+.yti .tik { display: none; }
+
+/* seçenekler fareyle gelince soldan açılır */
+.yti-secenek { display: flex; gap: 4px; background: rgba(0,0,0,.55); border-radius: 20px; padding: 4px;
+  max-width: 0; overflow: hidden; opacity: 0; transition: max-width .25s, opacity .2s; }
+.yti:hover:not([data-durum]) .yti-secenek { max-width: 220px; opacity: 1; }
+.yti-secenek button { padding: 7px 12px; border-radius: 16px; white-space: nowrap; }
+.yti-secenek button:hover { background: rgba(255,255,255,.18); }
+
+.yti-durum { display: none; background: rgba(0,0,0,.55); border-radius: 16px; padding: 7px 12px; white-space: nowrap; max-width: 320px; overflow: hidden; text-overflow: ellipsis; }
+.yti[data-durum] .yti-durum { display: block; }
+.yti[data-durum] .zemin { stroke: rgba(255,255,255,.25); }
+.yti[data-durum="bitti"] .halka { stroke: #34c759; }
+.yti[data-durum="bitti"] .ok { display: none; }
+.yti[data-durum="bitti"] .tik { display: block; }
+.yti[data-durum="hata"] .yti-durum { color: #ff8a80; }
