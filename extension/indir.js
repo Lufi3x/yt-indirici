@@ -7,15 +7,19 @@ const durum = (t, p) => { $("durum").textContent = t; if (p != null) $("bar").va
 const CLIENT = { clientName: "ANDROID_VR", clientVersion: "1.65.10", deviceMake: "Oculus", deviceModel: "Quest 3",
   androidSdkVersion: 32, osName: "Android", osVersion: "12L", hl: "tr" };
 
+// fetch "Failed to fetch" der, hangi adım olduğunu söylemez
+const get = (step, url, opt) => fetch(url, opt).catch(e => { throw new Error(`${step}: ${e.message}`); });
+
 async function player() {
-  const html = await (await fetch("https://www.youtube.com/", { credentials: "omit" })).text();
+  const html = await (await get("YouTube ana sayfası", "https://www.youtube.com/", { credentials: "omit" })).text();
   const vd = html.match(/"VISITOR_DATA":"([^"]+)"/)?.[1] || "";
-  const r = await fetch("https://www.youtube.com/youtubei/v1/player?prettyPrint=false", {
+  const r = await get("Video bilgisi", "https://www.youtube.com/youtubei/v1/player?prettyPrint=false", {
     method: "POST", credentials: "omit",
     headers: { "Content-Type": "application/json", "X-Goog-Visitor-Id": vd,
       "X-YouTube-Client-Name": "28", "X-YouTube-Client-Version": CLIENT.clientVersion },
     body: JSON.stringify({ videoId: id, context: { client: { ...CLIENT, visitorData: vd } } }),
   });
+  if (!r.ok) throw new Error(`Video bilgisi: HTTP ${r.status}`);
   const d = await r.json();
   if (d.playabilityStatus?.status !== "OK") throw new Error(d.playabilityStatus?.reason || "Video açılamadı");
   return d;
