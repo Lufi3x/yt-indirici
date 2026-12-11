@@ -1,0 +1,9 @@
+.yti { position: absolute; top: 12px; right: 12px; z-index: 70; font: 500 14px Roboto, Arial, sans-serif; opacity: 0; transition: opacity .2s; }
+#movie_player:hover .yti, .yti.acik { opacity: 1; }
+.yti button { all: unset; cursor: pointer; color: #fff; }
+.yti-ana { background: rgba(0,0,0,.6); padding: 8px 14px; border-radius: 18px; }
+.yti-ana:hover { background: rgba(0,0,0,.8); }
+.yti-menu { display: none; margin-top: 6px; background: rgba(28,28,28,.92); border-radius: 12px; padding: 6px 0; min-width: 130px; }
+.yti.acik .yti-menu { display: block; }
+.yti-menu button { display: block; padding: 8px 16px; }
+.yti-menu button:hover { background: rgba(255,255,255,.12); }
