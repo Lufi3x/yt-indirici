@@ -9,6 +9,12 @@ chrome.runtime.onMessage.addListener((m, sender) => {
   else if (m.hedef === "bg" && m.tip === "indir") chrome.downloads.download({ url: m.url, filename: m.filename });
   else if (m.hedef === "bg" && m.tip === "baslat" && /^[\w-]{11}$/.test(m.v) && ["mp3", "mp4", "4k"].includes(m.f)) {
     const tabId = m.tabId ?? sender.tab.id;
-    offscreen().then(() => chrome.runtime.sendMessage({ hedef: "offscreen", v: m.v, f: m.f, tabId }));
+    offscreen().then(async () => {
+      // yeni açılan offscreen sayfası dinlemeye hazır olana kadar tekrar dene
+      for (let i = 0; i < 50; i++) {
+        if (await chrome.runtime.sendMessage({ hedef: "offscreen", v: m.v, f: m.f, tabId }).catch(() => false)) return;
+        await new Promise(r => setTimeout(r, 100));
+      }
+    });
   }
 });

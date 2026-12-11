@@ -1,6 +1,6 @@
 import { FFmpeg } from "./lib/ffmpeg/index.js";
 
-let id, fmt, durum; // her iş için run() ayarlar; işler sırayla çalışır
+let id, fmt, durum; // her iş için mesaj dinleyicisi ayarlar; işler sırayla çalışır
 // User-Agent'ı rules.json ayarlıyor (fetch UA'yı değiştiremez)
 // android_vr 2026-08'den beri googlevideo'da 403; yt-dlp'nin JS'siz varsayılanı visionos
 const CLIENT = { clientName: "VISIONOS", clientVersion: "1.02", deviceMake: "Apple", deviceModel: "RealityDevice17,1",
@@ -90,8 +90,9 @@ async function main(tabId) {
 }
 
 let kuyruk = Promise.resolve();
-chrome.runtime.onMessage.addListener(m => {
+chrome.runtime.onMessage.addListener((m, _, cevap) => {
   if (m.hedef !== "offscreen") return;
+  cevap(true);
   kuyruk = kuyruk.then(() => {
     id = m.v; fmt = m.f;
     durum = (metin, p) => chrome.runtime.sendMessage({ hedef: "bg", tip: "durum", tabId: m.tabId, metin, p });
