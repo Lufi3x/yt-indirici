@@ -20,7 +20,7 @@ def valid_url(u):
 
 
 def notify(msg):
-    subprocess.run(["osascript", "-e", f"display notification {json.dumps(msg)} with title \"YT İndirici\""])
+    subprocess.run(["osascript", "-e", f"display notification {json.dumps(msg, ensure_ascii=False)} with title \"YT İndirici\""])
 
 
 def download(url, fmt):
