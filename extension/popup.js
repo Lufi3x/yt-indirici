@@ -1,13 +1,10 @@
 const durum = document.getElementById("durum");
 document.querySelectorAll("button").forEach(b => b.onclick = async () => {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (!/^https:\/\/((www|m|music)\.)?youtube\.com\/|^https:\/\/youtu\.be\//.test(tab.url || "")) {
-    durum.textContent = "Önce bir YouTube videosu aç.";
-    return;
-  }
-  durum.textContent = "Gönderiliyor…";
-  chrome.runtime.sendNativeMessage("com.ytindirici.host", { url: tab.url, fmt: b.dataset.fmt }, r => {
-    if (chrome.runtime.lastError) durum.textContent = "Yardımcı kurulu değil. Klasörde: ./kur.sh";
-    else durum.textContent = r.tamam ? "İndiriliyor, bitince bildirim gelecek." : "Hata: " + r.hata;
-  });
+  const u = new URL(tab.url || "about:blank");
+  const id = /(^|\.)youtube\.com$/.test(u.hostname)
+    ? u.searchParams.get("v") || u.pathname.match(/^\/(shorts|live)\/([\w-]{11})/)?.[2]
+    : u.hostname === "youtu.be" ? u.pathname.slice(1, 12) : null;
+  if (!id) { durum.textContent = "Önce bir YouTube videosu aç."; return; }
+  chrome.tabs.create({ url: `indir.html?v=${encodeURIComponent(id)}&f=${b.dataset.fmt}` });
 });

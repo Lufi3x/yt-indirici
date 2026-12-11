@@ -1,9 +1,7 @@
 # YT İndirici
 
-YouTube'dan MP3 / MP4 1080p / 4K indiren Chrome eklentisi. Dosyalar ~/Downloads'a gider. Python/sunucu yok: Chrome yardımcıyı kendisi başlatır.
+YouTube'dan MP3 / MP4 1080p / 4K indiren Chrome eklentisi. Kurulum yok: indirme, birleştirme ve MP3 dönüştürme eklentinin içinde (gömülü ffmpeg.wasm) yapılır. Dosyalar İndirilenler'e gider.
 
-1. `./kur.sh` (bir kere; yt-dlp tek dosya sürümünü indirir, Chrome'a tanıtır). ffmpeg gerekli: `brew install ffmpeg`
-2. chrome://extensions → Geliştirici modu → "Paketlenmemiş öğe yükle" → `extension/`
-3. YouTube videosunda ikona bas, format seç.
+Yükleme: chrome://extensions → Geliştirici modu → "Paketlenmemiş öğe yükle" → `extension/`
 
-YouTube bozarsa: `bin/yt-dlp -U`
+Not: Chrome Web Store kabul etmez. Çok uzun 4K videolarda tarayıcı belleği yetmeyebilir.
