@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "YT İndirici",
-  "version": "3.2",
+  "version": "3.3",
   "description": "YouTube videosunu MP3 / MP4 1080p / 4K indirir. Kurulum gerektirmez.",
   "action": {
     "default_icon": {

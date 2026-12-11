@@ -1,5 +1,5 @@
 const C = 100.53; // halka çevresi: 2π·16
-let sifirla;
+let sifirla, sonP = 0;
 
 // YouTube sayfa yenilemeden video değiştirir; düğme yoksa yeniden ekle
 setInterval(() => {
@@ -26,11 +26,12 @@ chrome.runtime.onMessage.addListener(m => {
   const box = document.querySelector(".yti");
   if (!box) return;
   clearTimeout(sifirla);
-  const p = Math.max(0, m.p), durum = m.p === 1 ? "bitti" : m.p === -1 ? "hata" : "calisiyor";
+  if (m.p != null && m.p >= 0) sonP = m.p; // yüzdesiz mesajlarda son yüzde kalsın (NaN yazmasın)
+  const p = sonP, durum = m.p === 1 ? "bitti" : m.p === -1 ? "hata" : "calisiyor";
   box.dataset.durum = durum;
   box.querySelector(".halka").style.strokeDashoffset = C * (1 - (m.p === -1 ? 1 : p));
   box.querySelector(".yti-durum").textContent = durum === "calisiyor" ? `${m.metin.split(" ")[0]} %${Math.round(p * 100)}`
     : durum === "bitti" ? "İndirildi" : m.metin.replace(/^Hata: /, "");
   box.title = m.metin;
-  if (durum !== "calisiyor") sifirla = setTimeout(() => delete box.dataset.durum, 5000);
+  if (durum !== "calisiyor") sonP = 0, sifirla = setTimeout(() => delete box.dataset.durum, 5000);
 });
