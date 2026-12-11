@@ -4,8 +4,9 @@ const q = new URLSearchParams(location.search), id = q.get("v"), fmt = q.get("f"
 const $ = s => document.getElementById(s);
 const durum = (t, p) => { $("durum").textContent = t; if (p != null) $("bar").value = p; };
 // User-Agent'ı rules.json ayarlıyor (fetch UA'yı değiştiremez)
-const CLIENT = { clientName: "ANDROID_VR", clientVersion: "1.65.10", deviceMake: "Oculus", deviceModel: "Quest 3",
-  androidSdkVersion: 32, osName: "Android", osVersion: "12L", hl: "tr" };
+// android_vr 2026-08'den beri googlevideo'da 403; yt-dlp'nin JS'siz varsayılanı visionos
+const CLIENT = { clientName: "VISIONOS", clientVersion: "1.02", deviceMake: "Apple", deviceModel: "RealityDevice17,1",
+  osName: "visionOS", osVersion: "26.5.23O471", hl: "tr" };
 
 // fetch "Failed to fetch" der, hangi adım olduğunu söylemez
 const get = (step, url, opt) => fetch(url, opt).catch(e => { throw new Error(`${step}: ${e.message}`); });
@@ -16,7 +17,7 @@ async function player() {
   const r = await get("Video bilgisi", "https://www.youtube.com/youtubei/v1/player?prettyPrint=false", {
     method: "POST", credentials: "omit",
     headers: { "Content-Type": "application/json", "X-Goog-Visitor-Id": vd,
-      "X-YouTube-Client-Name": "28", "X-YouTube-Client-Version": CLIENT.clientVersion },
+      "X-YouTube-Client-Name": "101", "X-YouTube-Client-Version": CLIENT.clientVersion },
     body: JSON.stringify({ videoId: id, context: { client: { ...CLIENT, visitorData: vd } } }),
   });
   if (!r.ok) throw new Error(`Video bilgisi: HTTP ${r.status}`);
